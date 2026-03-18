@@ -25,8 +25,31 @@ from google.cloud import compute_v1
 
 
 # ── Configuration ──────────────────────────────────────────────────────────────
-PROJECT_ID = "ollama-gpu-vm"              # GCP project ID
-ZONE = "europe-west2-a"                   # London - must support L4 GPUs
+SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
+CONFIG_FILE = os.path.join(SCRIPT_DIR, "config.json")
+VM_DETAILS_FILE = os.path.join(SCRIPT_DIR, "gcp_vm_details.json")
+
+# Load config from config.json
+if not os.path.exists(CONFIG_FILE):
+    print(f"ERROR: Config file not found: {CONFIG_FILE}")
+    print("Copy config.example.json to config.json and fill in your details.")
+    sys.exit(1)
+
+with open(CONFIG_FILE, "r") as _f:
+    _config = json.load(_f)
+
+PROJECT_ID = _config["project_id"]
+ZONE = _config.get("zone", "europe-west2-a")
+INSTANCE_NAME = _config.get("instance_name", "ollama-webui-vm")
+MACHINE_TYPE = _config.get("machine_type", "g2-standard-32")
+BOOT_DISK_SIZE_GB = _config.get("boot_disk_size_gb", 200)
+OPEN_WEBUI_PORT = _config.get("open_webui_port", 3000)
+OLLAMA_MODEL = _config.get("ollama_model", "qwen3:8b")
+
+# Non-configurable defaults
+BOOT_DISK_IMAGE = "projects/ubuntu-os-cloud/global/images/family/ubuntu-2204-lts"
+NETWORK = "global/networks/default"
+FIREWALL_RULE_NAME = "allow-open-webui"
 FALLBACK_ZONES = [                        # Tried in order if primary zone is exhausted
     "europe-west2-b",
     "europe-west4-a",
@@ -37,15 +60,6 @@ FALLBACK_ZONES = [                        # Tried in order if primary zone is ex
     "us-east1-b",
     "us-west1-a",
 ]
-INSTANCE_NAME = "ollama-webui-vm"
-MACHINE_TYPE = "g2-standard-32"           # 32 vCPUs, 128 GB RAM, 1x NVIDIA L4
-BOOT_DISK_SIZE_GB = 200                   # OS + models + containers
-BOOT_DISK_IMAGE = "projects/ubuntu-os-cloud/global/images/family/ubuntu-2204-lts"
-NETWORK = "global/networks/default"
-FIREWALL_RULE_NAME = "allow-open-webui"
-OPEN_WEBUI_PORT = 3000
-OLLAMA_MODEL = "qwen3:8b"                # Default Ollama model to pull
-VM_DETAILS_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "gcp_vm_details.json")
 
 # Startup script that runs on first boot
 STARTUP_SCRIPT = r"""#!/bin/bash
@@ -263,7 +277,7 @@ def main():
     args = parser.parse_args()
 
     if args.project == "your-gcp-project-id":
-        print("ERROR: Set PROJECT_ID in the script or pass --project <id>")
+        print("ERROR: Set project_id in config.json or pass --project <id>")
         sys.exit(1)
 
     print(f"\n{'='*60}")

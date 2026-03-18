@@ -82,17 +82,37 @@ New GCP projects have a **GPU quota of 0** by default. You must request an incre
 
 ## Configuration
 
-Edit the constants at the top of `create_gcp_gpu_vm.py` to match your setup:
+Copy the example config and fill in your details:
 
-| Constant            | Default           | Description                    |
+```bash
+cp config.example.json config.json
+```
+
+Edit `config.json` with your settings:
+
+```json
+{
+  "project_id": "your-gcp-project-id",
+  "zone": "europe-west2-a",
+  "instance_name": "ollama-webui-vm",
+  "machine_type": "g2-standard-32",
+  "ollama_model": "qwen3:8b",
+  "boot_disk_size_gb": 200,
+  "open_webui_port": 3000
+}
+```
+
+| Setting             | Default           | Description                    |
 | ------------------- | ----------------- | ------------------------------ |
-| `PROJECT_ID`        | `ollama-gpu-vm`   | Your GCP project ID            |
-| `ZONE`              | `europe-west2-a`  | Primary zone (London)          |
-| `INSTANCE_NAME`     | `ollama-webui-vm` | VM instance name               |
-| `MACHINE_TYPE`      | `g2-standard-32`  | Machine type (see table below) |
-| `OLLAMA_MODEL`      | `qwen3:8b`        | Default Ollama model to pull   |
-| `BOOT_DISK_SIZE_GB` | `200`             | Boot disk size in GB           |
-| `OPEN_WEBUI_PORT`   | `3000`            | Port for Open WebUI            |
+| `project_id`        | _(required)_      | Your GCP project ID            |
+| `zone`              | `europe-west2-a`  | Primary zone (London)          |
+| `instance_name`     | `ollama-webui-vm` | VM instance name               |
+| `machine_type`      | `g2-standard-32`  | Machine type (see table below) |
+| `ollama_model`      | `qwen3:8b`        | Ollama model to pull           |
+| `boot_disk_size_gb` | `200`             | Boot disk size in GB           |
+| `open_webui_port`   | `3000`            | Port for Open WebUI            |
+
+> **Note:** `config.json` is excluded from git via `.gitignore` to keep your project ID and settings private. Only `config.example.json` is committed.
 
 ### Available G2 Machine Types (with NVIDIA L4 GPU)
 
@@ -134,14 +154,14 @@ python create_gcp_gpu_vm.py --project my-project --zone us-central1-a --name my-
 ```
 ============================================================
   Created at:     2026-03-17 17:45:30
-  VM external IP: 34.45.214.222
-  Zone:           us-central1-b
-  Open WebUI URL: http://34.45.214.222:3000
-  SSH:            gcloud compute ssh ollama-webui-vm --zone us-central1-b
+  VM external IP: <EXTERNAL_IP>
+  Zone:           europe-west2-a
+  Open WebUI URL: http://<EXTERNAL_IP>:3000
+  SSH:            gcloud compute ssh ollama-webui-vm --zone europe-west2-a
   Startup log:    sudo cat /var/log/startup-script.log
 ============================================================
 
-  VM details saved to: C:\Users\PaulYardley\Desktop\gcp_ollama\gcp_vm_details.json
+  VM details saved to: gcp_vm_details.json
 ```
 
 > **Important:** The startup script takes **10-15 minutes** to complete after the VM is created. Monitor progress by SSH-ing into the VM and checking the log.
@@ -261,9 +281,11 @@ Stopped VMs still incur **disk storage charges** (~$0.17/GB/month for SSD), whic
 
 ## Files
 
-| File                   | Description                                    |
-| ---------------------- | ---------------------------------------------- |
-| `create_gcp_gpu_vm.py` | Creates the VM with Ollama and Open WebUI      |
-| `manage_gcp_gpu_vm.py` | Stops, starts, deletes, or queries the VM      |
-| `gcp_vm_details.json`  | Auto-generated file with VM connection details |
-| `README.md`            | This documentation                             |
+| File                    | Description                                          |
+| ----------------------- | ---------------------------------------------------- |
+| `create_gcp_gpu_vm.py`  | Creates the VM with Ollama and Open WebUI            |
+| `manage_gcp_gpu_vm.py`  | Stops, starts, deletes, or queries the VM            |
+| `config.json`           | Your configuration (gitignored, contains project ID) |
+| `config.example.json`   | Template config to copy and customise                |
+| `gcp_vm_details.json`   | Auto-generated VM connection details (gitignored)    |
+| `README.md`             | This documentation                                   |

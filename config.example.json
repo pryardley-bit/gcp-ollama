@@ -1,0 +1,9 @@
+{
+  "project_id": "your-gcp-project-id",
+  "zone": "europe-west2-a",
+  "instance_name": "ollama-webui-vm",
+  "machine_type": "g2-standard-32",
+  "ollama_model": "qwen3:8b",
+  "boot_disk_size_gb": 200,
+  "open_webui_port": 3000
+}
